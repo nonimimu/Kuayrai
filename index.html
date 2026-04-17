@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NONIOAEY - รับทำป้ายขายไอดี ทำเว็บร้าน</title>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --bg-light: #F4FFFC; --green-soft: #91EAAF; --green-lime: #C3E956;
+            --green-olive: #4D7111; --green-dark: #1F4B2C;
+            --glass-bg: rgba(244, 255, 252, 0.6); --glass-border: rgba(255, 255, 252, 0.8);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Prompt', sans-serif; }
+        body { background: linear-gradient(135deg, var(--green-soft) 0%, #a8f0c3 50%, var(--green-lime) 100%); background-attachment: fixed; color: var(--green-dark); min-height: 100vh; display: flex; }
+        .glass-panel { background: var(--glass-bg); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border: 1px solid var(--glass-border); border-radius: 24px; box-shadow: 0 8px 32px 0 rgba(31, 75, 44, 0.1); }
+        .sidebar { width: 250px; height: 100vh; position: fixed; top: 0; left: 0; padding: 30px 20px; display: flex; flex-direction: column; z-index: 100; transition: 0.3s; }
+        .logo-text { font-size: 28px; font-weight: 700; text-align: center; margin-bottom: 40px; color: var(--green-dark); text-transform: uppercase; letter-spacing: 2px; text-shadow: 0 2px 4px rgba(255,255,255,0.5); }
+        .nav-links { list-style: none; display: flex; flex-direction: column; gap: 15px; }
+        .nav-links li a { text-decoration: none; color: var(--green-dark); font-weight: 500; font-size: 16px; padding: 12px 20px; border-radius: 50px; display: block; transition: all 0.3s ease; }
+        .nav-links li a:hover { background: var(--bg-light); box-shadow: inset 0 2px 5px rgba(0,0,0,0.05); color: var(--green-olive); }
+        .main-content { margin-left: 250px; padding: 40px; width: calc(100% - 250px); position: relative;}
+        
+        .header-title { text-align: center; margin-bottom: 40px; }
+        .header-title h1 { font-size: 42px; font-weight: 700; margin-bottom: 10px; }
+        .header-title p { font-size: 18px; color: var(--green-olive); background: var(--bg-light); display: inline-block; padding: 8px 25px; border-radius: 50px; }
+        .section-box { padding: 30px; margin-bottom: 40px; position: relative;}
+        .section-title { font-size: 24px; font-weight: 600; margin-bottom: 20px; padding-bottom: 10px; border-bottom: 2px solid var(--green-soft); display: inline-block; }
+        .content-text p, .content-text ul { margin-bottom: 10px; line-height: 1.6; font-size: 15px; }
+        .content-text ul { padding-left: 20px; }
+        
+        .portfolio-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 20px; margin-top: 20px; }
+        .card { position: relative; background: rgba(255, 255, 255, 0.4); padding: 15px; border-radius: 20px; text-align: center; transition: transform 0.3s; border: 1px solid var(--glass-border); overflow: hidden;}
+        .card:hover { transform: translateY(-5px); background: rgba(255, 255, 255, 0.6); }
+        .card img { width: 100%; height: 200px; object-fit: cover; border-radius: 15px; margin-bottom: 15px; cursor: pointer; }
+        .card h4 { font-size: 16px; margin-bottom: 10px; }
+        .btn-view { display: inline-block; padding: 8px 20px; background: var(--green-olive); color: var(--bg-light); text-decoration: none; border-radius: 50px; font-size: 14px; font-weight: 500; transition: 0.3s; }
+        .btn-view:hover { background: var(--green-dark); }
+
+        /* Modal ซูมรูป */
+        .modal { display: none; position: fixed; z-index: 1000; padding-top: 50px; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(31, 75, 44, 0.8); backdrop-filter: blur(5px); }
+        .modal-content { margin: auto; display: block; max-width: 90%; max-height: 80vh; border-radius: 10px; box-shadow: 0 0 30px rgba(0,0,0,0.5); }
+        .close { position: absolute; top: 20px; right: 40px; color: #fff; font-size: 40px; font-weight: bold; cursor: pointer; }
+
+        /* ====== ส่วนของ Admin ====== */
+        .admin-login-btn { position: fixed; bottom: 20px; right: 20px; background: var(--glass-bg); padding: 15px; border-radius: 50%; cursor: pointer; box-shadow: 0 4px 10px rgba(0,0,0,0.2); z-index: 999; font-size: 20px; border: 1px solid var(--glass-border); transition: 0.3s; }
+        .admin-login-btn:hover { background: var(--green-soft); }
+        
+        .admin-controls { display: none; position: absolute; top: 10px; right: 10px; gap: 5px; }
+        .card:hover .admin-controls { display: flex; } /* โชว์ปุ่มแอดมินเฉพาะตอนเอาเมาส์ชี้การ์ด */
+        
+        .btn-edit, .btn-delete, .btn-add-new { padding: 5px 10px; border: none; border-radius: 5px; cursor: pointer; font-family: 'Prompt'; font-size: 12px; color: white; }
+        .btn-edit { background: #f39c12; }
+        .btn-delete { background: #e74c3c; }
+        .btn-add-new { background: var(--green-dark); font-size: 14px; padding: 8px 15px; margin-bottom: 15px; display: none; } /* ซ่อนไว้ก่อน จะโชว์ตอนล็อกอิน */
+        
+        /* เมื่อเข้าสู่โหมด Admin */
+        body.admin-mode .btn-add-new { display: inline-block; }
+        body.admin-mode .admin-controls { display: flex; } /* โชว์ตลอดเวลาในโหมดแอดมิน */
+        body.admin-mode .admin-login-btn { background: #e74c3c; color: white; border: none; } /* เปลี่ยนปุ่มล็อกอินเป็นสีแดง */
+    </style>
+</head>
+<body>
+
+    <nav class="sidebar glass-panel" id="sidebar">
+        <div class="logo-text">Home</div>
+        <ul class="nav-links">
+            <li><a href="#section-web">งานเว็บ</a></li>
+            <li><a href="#section-banner">ป้ายไอดี</a></li>
+            <li><a href="#section-blocks">กลุ่มบล็อกป้าย</a></li>
+            <li><a href="#section-rov">กลุ่ม ROV</a></li>
+            <li><a href="#section-idv">กลุ่ม Identity V</a></li>
+            <li><a href="#section-forms">กลุ่มฟอร์ม</a></li>
+            <li><a href="#section-courses">คอร์สสอนทำเว็บ</a></li>
+        </ul>
+    </nav>
+
+    <main class="main-content">
+        <div class="header-title">
+            <h1>NONIOAEY</h1>
+            <p>รับทำป้ายขายไอดี , ทำเว็บร้าน , ปล่อยเช่ารหัส , อื่นๆ</p>
+        </div>
+
+        <section id="section-web" class="glass-panel section-box">
+            <h2 class="section-title">งานเว็บ</h2>
+            <div class="content-text">
+                <p><strong>สังเขป :</strong> รับทำเว็บไซต์ลิงค์ร้าน มีทั้งเทมเพลตให้เลือกเเละงานสั่งทำพิเศษ สามารถสอบถามได้ราคาเริ่มต้นที่ 69 บาท</p>
+                <ul>
+                    <li>เว็บโอนเงิน 69 บาท | เว็บตัวอย่างผลงาน 109 บาท</li>
+                    <li>เว็บรายละเอียดต่างๆ 159 บาท | เว็บตัวอย่างผลงาน + รายละเอียดต่างๆ 209 บาท</li>
+                </ul>
+            </div>
+            <button class="btn-add-new" onclick="addNewItem('web')">+ เพิ่มผลงานเว็บใหม่</button>
+            <div id="grid-web" class="portfolio-grid">กำลังโหลด...</div>
+        </section>
+
+        <section id="section-banner" class="glass-panel section-box">
+            <h2 class="section-title">ป้ายไอดี</h2>
+            <button class="btn-add-new" onclick="addNewItem('banner')">+ เพิ่มป้ายไอดีใหม่</button>
+            <div id="grid-banner" class="portfolio-grid">กำลังโหลด...</div>
+        </section>
+
+        <section id="section-blocks" class="glass-panel section-box">
+            <h2 class="section-title">กลุ่มบล็อกป้ายเเละของตกเเต่ง</h2>
+            <button class="btn-add-new" onclick="addNewItem('blocks')">+ เพิ่มงานบล็อกป้าย</button>
+            <div id="grid-blocks" class="portfolio-grid">กำลังโหลด...</div>
+        </section>
+
+        <section id="section-rov" class="glass-panel section-box">
+            <h2 class="section-title">กลุ่ม ROV</h2>
+            <button class="btn-add-new" onclick="addNewItem('rov')">+ เพิ่มงาน ROV</button>
+            <div id="grid-rov" class="portfolio-grid">กำลังโหลด...</div>
+        </section>
+
+        <section id="section-idv" class="glass-panel section-box">
+            <h2 class="section-title">กลุ่ม Identity V</h2>
+            <button class="btn-add-new" onclick="addNewItem('idv')">+ เพิ่มงาน Identity V</button>
+            <div id="grid-idv" class="portfolio-grid">กำลังโหลด...</div>
+        </section>
+
+        <section id="section-forms" class="glass-panel section-box">
+            <h2 class="section-title">กลุ่มฟอร์ม</h2>
+            <button class="btn-add-new" onclick="addNewItem('forms')">+ เพิ่มงานกลุ่มฟอร์ม</button>
+            <div id="grid-forms" class="portfolio-grid">กำลังโหลด...</div>
+        </section>
+
+        <section id="section-courses" class="glass-panel section-box">
+            <h2 class="section-title">กลุ่มคอร์สสอนทำเว็บ</h2>
+            <button class="btn-add-new" onclick="addNewItem('courses')">+ เพิ่มคอร์สใหม่</button>
+            <div id="grid-courses" class="portfolio-grid">กำลังโหลด...</div>
+        </section>
+    </main>
+
+    <div class="admin-login-btn" id="adminLoginBtn" onclick="toggleAdminMode()" title="จัดการเว็บไซต์">
+        🔒
+    </div>
+
+    <div id="imageModal" class="modal" onclick="closeModal()">
+        <span class="close" onclick="closeModal()">&times;</span>
+        <img class="modal-content" id="expandedImg">
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.9.0/firebase-app.js";
+        import { getDatabase, ref, onValue, push, remove, update } from "https://www.gstatic.com/firebasejs/10.9.0/firebase-database.js";
+
+        // คอนฟิก Firebase ของคุณ
+        const firebaseConfig = {
+            apiKey: "AIzaSyB2Mch0yd2mbola0DZ9xfJuVX1hgCDVksI",
+            authDomain: "nonioaey.firebaseapp.com",
+            databaseURL: "https://nonioaey-default-rtdb.asia-southeast1.firebasedatabase.app",
+            projectId: "nonioaey",
+            storageBucket: "nonioaey.firebasestorage.app",
+            messagingSenderId: "869706261711",
+            appId: "1:869706261711:web:84ab10112631582dad03ba"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getDatabase(app);
+
+        // ตัวแปรเก็บสถานะว่าเข้าสู่ระบบ Admin หรือยัง
+        let isAdmin = false;
+
+        // ฟังก์ชันเปิด/ปิดโหมดแอดมิน
+        window.toggleAdminMode = function() {
+            if (isAdmin) {
+                // ถ้าเป็น Admin อยู่แล้ว กดเพื่อออกจากระบบ
+                if(confirm("ต้องการออกจากโหมดแก้ไขเว็บใช่ไหม?")) {
+                    isAdmin = false;
+                    document.body.classList.remove('admin-mode');
+                    document.getElementById('adminLoginBtn').innerHTML = '🔒';
+                }
+            } else {
+                // ถ้ายังไม่เป็น ให้ถามรหัสผ่าน
+                const pwd = prompt("ใส่รหัสผ่านเพื่อแก้ไขเว็บไซต์:");
+                if (pwd === "Oo1122") {
+                    isAdmin = true;
+                    document.body.classList.add('admin-mode');
+                    document.getElementById('adminLoginBtn').innerHTML = '🔓 ออกจากระบบ';
+                    alert("เข้าสู่โหมดแก้ไขเว็บไซต์แล้ว! เอยสามารถกดแก้ไขรูปภาพได้ที่การ์ดผลงานเลยค่ะ");
+                } else if(pwd !== null) {
+                    alert("รหัสผ่านไม่ถูกต้อง!");
+                }
+            }
+        };
+
+        // ฟังก์ชันสร้างการ์ด (แยกแยะว่ามีปุ่ม Admin ให้ด้วย)
+        function renderCards(dataObj, containerId, categoryKey, isZoomable) {
+            const container = document.getElementById(containerId);
+            container.innerHTML = ''; 
+
+            if (!dataObj) {
+                container.innerHTML = '<p style="color:var(--green-olive);">ยังไม่มีผลงานในหมวดนี้</p>';
+                return;
+            }
+
+            // Object.entries เพื่อให้ได้ ID ของข้อมูลใน Firebase มาด้วย (เอาไว้ใช้อ้างอิงตอนลบ/แก้ไข)
+            Object.entries(dataObj).forEach(([id, item]) => {
+                const card = document.createElement('div');
+                card.className = 'card';
+                
+                let imgHTML = isZoomable 
+                    ? `<img src="${item.imageUrl}" class="zoomable" onclick="openModal(this.src)" alt="${item.title}">`
+                    : `<img src="${item.imageUrl}" alt="${item.title}">`;
+                
+                let actionHTML = isZoomable ? '' : `<a href="${item.linkUrl || '#'}" class="btn-view" target="_blank">ดูตัวอย่าง</a>`;
+
+                // โค้ดส่วนปุ่ม Admin ที่ฝังอยู่ในการ์ด
+                let adminHTML = `
+                    <div class="admin-controls">
+                        <button class="btn-edit" onclick="editItem('${categoryKey}', '${id}', '${item.imageUrl}', '${item.title}')">✎ เปลี่ยนรูป</button>
+                        <button class="btn-delete" onclick="deleteItem('${categoryKey}', '${id}')">🗑️ ลบ</button>
+                    </div>
+                `;
+
+                card.innerHTML = `
+                    ${adminHTML}
+                    ${imgHTML}
+                    <h4 id="title-${id}">${item.title}</h4>
+                    ${actionHTML}
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        // ดึงข้อมูล Realtime
+        const portfolioRef = ref(db, 'portfolio');
+        onValue(portfolioRef, (snapshot) => {
+            const data = snapshot.val() || {};
+            renderCards(data.web, 'grid-web', 'web', false);
+            renderCards(data.banner, 'grid-banner', 'banner', true); // ป้ายไอดีกดซูมได้
+            renderCards(data.blocks, 'grid-blocks', 'blocks', false);
+            renderCards(data.rov, 'grid-rov', 'rov', false);
+            renderCards(data.idv, 'grid-idv', 'idv', false);
+            renderCards(data.forms, 'grid-forms', 'forms', false);
+            renderCards(data.courses, 'grid-courses', 'courses', false);
+        });
+
+        // ====== ฟังก์ชันสำหรับฐานข้อมูล (CRUD) ======
+
+        // เพิ่มข้อมูลใหม่
+        window.addNewItem = function(category) {
+            const title = prompt("ใส่ชื่องานใหม่:");
+            if(!title) return;
+            const imageUrl = prompt("ใส่ลิงก์รูปภาพ (.jpg / .png):");
+            if(!imageUrl) return;
+            
+            let linkUrl = "";
+            if(category !== 'banner') {
+                linkUrl = prompt("ใส่ลิงก์เว็บไซต์ดูตัวอย่าง (ถ้าไม่มีให้เว้นว่าง):") || "#";
+            }
+
+            push(ref(db, 'portfolio/' + category), {
+                title: title,
+                imageUrl: imageUrl,
+                linkUrl: linkUrl
+            }).then(() => alert("เพิ่มผลงานเรียบร้อย!"));
+        };
+
+        // แก้ไขรูปภาพ (และชื่อ)
+        window.editItem = function(category, id, currentImageUrl, currentTitle) {
+            const newImageUrl = prompt("วางลิงก์รูปภาพใหม่ตรงนี้:", currentImageUrl);
+            if(newImageUrl && newImageUrl !== currentImageUrl) {
+                // อัปเดตเฉพาะ imageUrl
+                update(ref(db, `portfolio/${category}/${id}`), { imageUrl: newImageUrl })
+                .then(() => console.log("อัปเดตรูปสำเร็จ"));
+            }
+        };
+
+        // ลบข้อมูล
+        window.deleteItem = function(category, id) {
+            if(confirm("แน่ใจไหมว่าต้องการลบผลงานชิ้นนี้?")) {
+                remove(ref(db, `portfolio/${category}/${id}`))
+                .then(() => console.log("ลบเรียบร้อย"));
+            }
+        };
+
+        // UI ป็อปอัพรูปภาพ
+        window.openModal = function(imgSrc) {
+            document.getElementById("imageModal").style.display = "block";
+            document.getElementById("expandedImg").src = imgSrc;
+        }
+        window.closeModal = function() {
+            document.getElementById("imageModal").style.display = "none";
+        }
+    </script>
+</body>
+</html>
